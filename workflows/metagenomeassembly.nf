@@ -88,6 +88,7 @@ workflow METAGENOMEASSEMBLY {
         BINNING(
             ch_assemblies,
             READ_MAPPING.out.depths,
+            READ_MAPPING.out.pacbio_bam,
             READ_MAPPING.out.hic_bam,
             hic_enzymes
         )

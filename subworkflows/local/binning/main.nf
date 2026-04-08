@@ -6,11 +6,14 @@ include { GAWK as GAWK_MAXBIN2_DEPTHS    } from '../../../modules/nf-core/gawk/m
 include { METABAT2_METABAT2              } from '../../../modules/nf-core/metabat2/metabat2/main'
 include { METATOR_PIPELINE               } from '../../../modules/local/metator/pipeline/main'
 include { METATOR_PROCESS_INPUT_BAM      } from '../../../modules/local/metator/process_input_bam/main'
+include { SEMIBIN2                       } from '../../../modules/local/semibin2/main'
+include { LORBIN                        } from '../../../modules/local/lorbin/main'
 
 workflow BINNING {
     take:
     assemblies      // channel: [[meta], contigs]
     pacbio_depths   // channel: [[meta], depths_file]
+    pacbio_bam      // channel: [[meta], bam]
     hic_bam         // channel: [[meta], bam]
     hic_enzymes     // channel: [enz1, enz2], value
 
@@ -56,6 +59,36 @@ workflow BINNING {
         ch_maxbin2_bins =  MAXBIN2.out.binned_fastas
             | map { meta, fasta -> [meta + [binner: "maxbin2"], fasta] }
         ch_bins = ch_bins.mix(ch_maxbin2_bins)
+    }
+
+    if(params.enable_semibin2) {
+        ch_semibin2_input = assemblies
+            | combine(pacbio_bam, by: 0)
+
+        //
+        // MODULE: Bin assembly using SemiBin2 (self-supervised, long-read mode)
+        //
+        SEMIBIN2(ch_semibin2_input)
+        ch_versions = ch_versions.mix(SEMIBIN2.out.versions)
+
+        ch_semibin2_bins = SEMIBIN2.out.fasta
+            | map { meta, fasta -> [meta + [binner: "semibin2"], fasta] }
+        ch_bins = ch_bins.mix(ch_semibin2_bins)
+    }
+
+    if(params.enable_lorbin) {
+        ch_lorbin_input = assemblies
+            | combine(pacbio_bam, by: 0)
+
+        //
+        // MODULE: Bin assembly using LorBin (long-read deep learning binner)
+        //
+        LORBIN(ch_lorbin_input)
+        ch_versions = ch_versions.mix(LORBIN.out.versions)
+
+        ch_lorbin_bins = LORBIN.out.fasta
+            | map { meta, fasta -> [meta + [binner: "lorbin"], fasta] }
+        ch_bins = ch_bins.mix(ch_lorbin_bins)
     }
 
     if(params.enable_bin3c && workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() == 0) {

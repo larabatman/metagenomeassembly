@@ -138,6 +138,16 @@
                     "default": true,
                     "description": "Enable binning with MaxBin2."
                 },
+                "enable_semibin2": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Enable binning with SemiBin2 (self-supervised, long-read mode)."
+                },
+                "enable_lorbin": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Enable binning with LorBin (long-read deep learning binner)."
+                },
                 "enable_bin3c": {
                     "type": "boolean",
                     "default": true,
