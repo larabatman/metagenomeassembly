@@ -172,6 +172,11 @@
                     "type": "integer",
                     "default": 150000,
                     "description": "The minimum size of a bin, in basepairs, to be emitted. This parameter is currently respected by MetaBat2 and Bin3C, but not Metator or MaxBin2."
+                },
+                "max_bin_size": {
+                    "type": "integer",
+                    "default": 20000000,
+                    "description": "The maximum size of a bin, in basepairs, before binning. Bins larger than this threshold are excluded prior to refinement, as oversized bins degrade refinement accuracy. Respected by the FILTER_BINS_BY_SIZE step."
                 }
             }
         },
