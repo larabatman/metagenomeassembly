@@ -4,8 +4,8 @@ process METAMDBG_ASM {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/metamdbg:1.2--h077b44d_0':
-        'biocontainers/metamdbg:1.2--h077b44d_0' }"
+        'https://depot.galaxyproject.org/singularity/metamdbg:1.3--h077b44d_0':
+        'biocontainers/metamdbg:1.3--h077b44d_0' }"
 
     input:
     tuple val(meta), path(reads, arity: '1..*')
