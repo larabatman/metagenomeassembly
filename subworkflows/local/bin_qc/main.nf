@@ -4,6 +4,7 @@ include { COVERM_GENOME                     } from '../../../modules/nf-core/cov
 include { GENOME_STATS as GENOME_STATS_BINS } from '../../../modules/local/genome_stats/main'
 include { TRNASCAN_SE                       } from '../../../modules/local/trnascan_se/main'
 include { GAWK as GAWK_TRNASCAN_SUMMARY     } from '../../../modules/nf-core/gawk/main'
+include { FILTER_BINS_BY_SIZE               } from '../../../modules/local/filter_bins_by_size/main'
 
 workflow BIN_QC {
     take:
@@ -67,9 +68,22 @@ workflow BIN_QC {
             | groupTuple(by: 0)
 
         //
-        // MODULE: Estimate bin completeness/contamination using CheckM2
+        // MODULE: Filter out oversized bins (likely host-derived eukaryotic contigs)
         //
-        CHECKM2_PREDICT(ch_bins_for_checkm, ch_checkm2_db)
+        FILTER_BINS_BY_SIZE(ch_bins_for_checkm)
+
+        //
+        // MODULE: Estimate bin completeness/contamination using CheckM2
+        // .filter{} drops channel elements where bins is null/empty — happens when
+        // every bin for a sample was excluded by FILTER_BINS_BY_SIZE (e.g. all bins
+        // are host-derived wasp genome). Without this guard, CHECKM2_PREDICT would
+        // receive an empty tuple and crash.
+        //
+        CHECKM2_PREDICT(
+            FILTER_BINS_BY_SIZE.out.filtered_bins
+                | filter { meta, bins -> bins },
+            ch_checkm2_db
+        )
         ch_versions = ch_versions.mix(CHECKM2_PREDICT.out.versions)
         ch_checkm2_tsv = CHECKM2_PREDICT.out.checkm2_tsv
     } else {

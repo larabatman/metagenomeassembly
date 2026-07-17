@@ -14,7 +14,7 @@ process FILTER_BINS_BY_SIZE {
 
     output:
     // filtered/*.gz: bins passing both size checks, symlinked into filtered/ for NF to stage them
-    tuple val(meta), path("filtered/*.gz"), emit: filtered_bins
+    tuple val(meta), path("filtered/*.gz"), emit: filtered_bins, optional: true
     // excluded_bins.log: TSV recording every rejected bin with its actual size and reason
     path "excluded_bins.log",               emit: log
 
